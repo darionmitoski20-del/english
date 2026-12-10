@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Изговор — зборувај англиски без страв</title>
+<meta name="claude:search" content="Апликација на македонски за вежбање англиски разговор и изговор од телефон. Слушаш реченица, ја кажуваш на глас, а секој збор се бои зелено или црвено со процент. Реченици за секојдневие, со девојка, на градилиште и муабет, плус лекции за TH, W/V, R. Слично на BoldVoice или Elsa Speak.">
+<meta name="theme-color" content="#ff4d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Изговор">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly personal coach, confident, one task at a time
+   IDEA: a recording-booth card — the phrase is the script, the mic is the big red button
+   PICTURE: the live phrase card with coloured words, waveform and score ring
+   COLOUR and TYPE: white / ink, coral #ff4d2e dominant, teal for correct; Unbounded + Manrope (Cyrillic)
+   LAYOUT: phone first — topic chips, card, translation, then tips and phrase list */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#15161a,#f1efec);--mut:light-dark(#62646b,#a3a4aa);--line:light-dark(#e8e6e3,#2a2b30);--card:light-dark(#fbf8f5,#1a1b1f);--hot:#ff4d2e;--hot2:light-dark(#ffe6df,#3a1d16);--ok:light-dark(#0f8f7e,#3fd1bb);--bad:light-dark(#d4301a,#ff7a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:calc(18px + env(safe-area-inset-top)) 0 6px}
+header .row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+h1{font-size:clamp(24px,6vw,34px)}
+h1 b{color:var(--hot)}
+.streak{font-weight:800;font-size:14px;background:var(--hot2);color:var(--hot);padding:6px 12px;border-radius:99px;white-space:nowrap}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="wrap">
+  <div class="row"><h1>Изго<b>в</b>ор</h1><span class="streak" id="streak">0 вежби денес</span></div>
+  <p class="sub">Слушај, кажи на глас, види кој збор те разбрале. Зборувај англиски без страв.</p>
+  <nav class="chips" id="chips" aria-label="Теми"></nav>
+</header>
+
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,4vw,36px);position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.sym{font-family:Unbounded;font-size:12px;background:var(--hot);color:#fff;padding:5px 10px;border-radius:8px;white-space:nowrap}
+.phrase{font-family:Unbounded;font-weight:600;font-size:clamp(23px,6vw,40px);line-height:1.25;margin:20px 0 6px;display:flex;flex-wrap:wrap;gap:.1em .3em}
+.w{border-bottom:4px solid transparent;transition:color .3s,border-color .3s}
+.w.ok{color:var(--ok);border-color:var(--ok)}
+.w.bad{color:var(--bad);border-color:var(--bad)}
+.tr{font-size:17px;color:var(--mut);margin:0 0 6px}
+.heard{min-height:24px;color:var(--mut);font-size:15px}
+.heard i{font-style:normal;color:var(--ink)}
+.wave{height:48px;display:flex;align-items:center;gap:4px;margin:14px 0}
+.wave span{flex:1;background:var(--line);border-radius:4px;height:20%}
+.listening .wave span{background:var(--hot);animation:wv .9s ease-in-out infinite alternate}
+@keyframes wv{from{height:15%}to{height:95%}}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,34px)}
+.ghost{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;min-height:56px;padding:0 18px;font-weight:700;display:flex;gap:8px;align-items:center}
+.ghost svg{width:22px;height:22px}
+.mic{width:92px;height:92px;border-radius:50%;border:0;background:var(--hot);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px -8px #ff4d2e99,inset 0 -6px 0 #0002}
+.mic svg{width:38px;height:38px}
+.listening .mic{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff4d2e88}100%{box-shadow:0 0 0 22px #ff4d2e00}}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin:14px 0 0}
+.res{display:none;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:20px;padding-top:20px;border-top:1px dashed var(--line)}
+.res.on{display:grid}
+.ring{width:84px;height:84px}
+.ring text{font-family:Unbounded;font-size:22px;fill:var(--ink)}
+.coach{font-size:15px}
+.coach strong{display:block;font-size:13px;color:var(--hot);margin-bottom:2px}
+.next{margin-top:18px;display:flex;gap:10px;justify-content:space-between}
+.next .ghost{min-height:48px}
+.solid{background:var(--ink);color:var(--bg);border:0;border-radius:99px;min-height:48px;padding:0 22px;font-weight:800}
+@media(max-width:600px){.ghost.ic span{display:none}.ghost.ic{width:56px;padding:0;justify-content:center}.res{grid-template-columns:1fr;justify-items:center;text-align:center}}
+</style>
+<main class="wrap">
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="top"><span><span class="sym" id="sym"></span> <span id="lname"></span></span><span id="count"></span></div>
+    <div class="phrase" id="phrase" lang="en"></div>
+    <p class="tr" id="tr"></p>
+    <div class="heard" id="heard"></div>
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="ctrl">
+      <button class="ghost ic" id="slow" aria-label="Слушај полека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Полека</span></button>
+      <button class="mic" id="mic" aria-label="Снимај"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ghost ic" id="play" aria-label="Слушај"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Слушај</span></button>
+    </div>
+    <p class="hint" id="hint">Прво слушни, па притисни го црвеното копче и кажи ја реченицата.</p>
+    <div class="res" id="res">
+      <svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="arc" cx="42" cy="42" r="36" fill="none" stroke="var(--ok)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset .8s"/><text x="42" y="50" text-anchor="middle" id="pct">0</text></svg>
+      <div class="coach" id="coach"></div>
+    </div>
+    <div class="next"><button class="ghost" id="prev">← Назад</button><button class="solid" id="nextb">Следна →</button></div>
+  </section>
+</main>
+
+<style>
+.tips{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin:20px auto}
+.box{border:1px solid var(--line);border-radius:22px;padding:20px}
+.box h3{font-size:16px;margin-bottom:8px}
+.box p{margin:0 0 10px;font-size:15px}
+.mk{background:var(--hot2);border-radius:12px;padding:10px 12px;font-size:14px}
+.ls{list-style:none;margin:0;padding:0}
+.ls li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ls li:last-child{border:0}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.all{margin:0 auto 28px}
+.all h3{font-size:16px;margin:8px 0 10px}
+.pl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pl button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;min-height:56px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.pl li:last-child button{border:0}
+.pl b{font-weight:700}.pl small{color:var(--mut);font-size:13px;grid-column:1}
+.pl em{font-style:normal;font-weight:800;font-size:13px;grid-row:1/3;grid-column:2}
+.pl button[aria-current=true]{background:var(--hot2)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:0 0 32px}
+@media(max-width:600px){.tips{grid-template-columns:1fr}}
+</style>
+<section class="wrap tips">
+  <div class="box"><h3 id="tiph">Совет</h3><p id="tip"></p><div class="mk" id="mktip"></div></div>
+  <div class="box"><h3>Твој напредок</h3><ul class="ls" id="prog"></ul></div>
+</section>
+<section class="wrap all"><h3 id="allh">Сите реченици</h3><ul class="pl" id="plist"></ul></section>
+<p class="wrap note" id="note">Микрофонот работи во Chrome на Android и Safari на iPhone. На iPhone вклучи Siri ако не работи.</p>
+
+<script>
+{
+const L=[
+{id:'day',name:'Секојдневно',sym:'Daily',tiph:'Кога ти треба',tip:'Кратки реченици за продавница, банка, доктор и кога не разбираш нешто.',mk:'Најважната реченица: „Can you say that again, please?“ Никој не се лути ако побараш да повторат.',p:[
+['Hi, how are you doing?','Здраво, како си?'],
+['Can you say that again, please?','Можеш ли да повториш, те молам?'],
+["Sorry, I don't understand. Can you speak slower?",'Извини, не разбирам. Можеш ли да зборуваш побавно?'],
+["I'm still learning English.",'Сè уште учам англиски.'],
+['What does that word mean?','Што значи тој збор?'],
+['How much is this?','Колку чини ова?'],
+["I'd like a large coffee, please.",'Сакам едно големо кафе, ве молам.'],
+['Can I pay with a card?','Може ли да платам со картичка?'],
+['I have an appointment at three.','Имам закажано во три.'],
+['Where is the nearest gas station?','Каде е најблиската бензинска?']]},
+{id:'gf',name:'Со девојка',sym:'Date',tiph:'Како да звучиш природно',tip:'Зборувај полека и смирено. Насмевката се слуша и во гласот.',mk:'Не мора совршен англиски. Ако запнеш, кажи „How do you say…?“ — тоа е симпатично, не срамно.',p:[
+['How was your day?','Како ти помина денот?'],
+['You look really beautiful today.','Многу убаво изгледаш денес.'],
+['Do you want to grab dinner tonight?','Сакаш да одиме на вечера вечерва?'],
+['I really like spending time with you.','Многу ми е убаво да бидам со тебе.'],
+['I missed you.','Ми недостигаше.'],
+['What kind of movies do you like?','Какви филмови сакаш?'],
+['Tell me more about your family.','Кажи ми повеќе за твоето семејство.'],
+['You always make me laugh.','Секогаш ме насмеваш.'],
+["I'm sorry, I didn't mean it that way.",'Извини, не мислев така.'],
+['Text me when you get home.','Пиши ми кога ќе стигнеш дома.']]},
+{id:'job',name:'На градилиште',sym:'Work',tiph:'На работа',tip:'На градилиште кажувај кратко и јасно. Безбедносните реченици кажувај гласно.',mk:'Ако не си сигурен што ти рекле, прашај пак. Подобро да прашаш двапати отколку да работиш на струја под напон.',p:[
+['Good morning, what are we doing today?','Добро утро, што работиме денес?'],
+['Can you hand me the wire strippers?','Може да ми ги додадеш клештите за лупење жица?'],
+['Is the power off on this circuit?','Дали е исклучена струјата на ова коло?'],
+['Watch out, that wire is live.','Внимавај, таа жица е под напон.'],
+['Where do you want this outlet?','Каде го сакаш овој штекер?'],
+['I need more conduit and fittings.','Ми требаат уште цевки и фитинзи.'],
+['We finished pulling wire on the second floor.','Завршивме со влечење жица на вториот кат.'],
+['The inspector is coming tomorrow morning.','Инспекторот доаѓа утре наутро.'],
+['Can you check the panel schedule?','Може да ја провериш шемата на таблата?'],
+["Let's take a break for lunch.",'Ајде да направиме пауза за ручек.'],
+["I'll finish this tomorrow.",'Ова ќе го завршам утре.']]},
+{id:'talk',name:'Муабет',sym:'Chat',tiph:'Мал муабет',tip:'Американците сакаат кратки муабети: викенд, време, спорт. Прашај нешто назад и разговорот тече сам.',mk:'Кога некој ќе каже „How are you?“, не објаснувај сè. Кажи „Good, you?“ и продолжи.',p:[
+['How was your weekend?','Како ти помина викендот?'],
+['What did you do last night?','Што правеше синоќа?'],
+['The weather is crazy today.','Времето е лудо денес.'],
+['Did you watch the game?','Го гледаше натпреварот?'],
+['Where are you from originally?','Од каде си по потекло?'],
+["I'm from Macedonia, it's in Europe.",'Јас сум од Македонија, во Европа е.'],
+['That sounds great.','Тоа звучи супер.'],
+['No problem, take your time.','Нема проблем, полека.'],
+["I'm not sure, let me check.",'Не сум сигурен, да проверам.'],
+['See you tomorrow, take care.','Се гледаме утре, чувај се.']]},
+{id:'th',name:'Звук TH',sym:'θ ð',tiph:'Како се кажува',tip:'Стави го врвот на јазикот меѓу забите и пушти воздух. Не е „т“, „д“ ни „ф“.',mk:'Македонците често велат „тенк ју“ наместо thank you. Јазикот мора да излезе меѓу забите.',p:[
+['Thank you for the weather update','Фала за прогнозата'],['I think this is the third time','Мислам дека ова е трет пат'],['My brother thought about it','Брат ми размислуваше за тоа'],['They said these things are free','Рекоа дека овие работи се бесплатни']]},
+{id:'w',name:'W и V',sym:'w v',tiph:'Како се кажува',tip:'За W заокружи ги усните како за „у“, забите не ги допираат усните. За V горните заби ја допираат долната усна.',mk:'„Вел“ наместо well веднаш звучи странски. W нема заби!',p:[
+['We went west on Wednesday','Отидовме на запад во среда'],['Very well, I will wait','Многу добро, ќе чекам'],['What a wonderful view','Каков прекрасен поглед'],['Vivian wants a new van','Вивијан сака ново комбе']]},
+{id:'r',name:'Американско R',sym:'ɹ',tiph:'Како се кажува',tip:'Јазикот не трепери. Свиткај го малку назад и не го допирај непцето.',mk:'Македонското „р“ се тркала. Во американски англиски R е меко и долго.',p:[
+['Read the right report','Прочитај го вистинскиот извештај'],['Our car is near the river','Колата ни е до реката'],['Rachel runs every morning','Рејчел трча секое утро'],['The red rose is really rare','Црвената роза е многу ретка']]},
+{id:'i',name:'Ship и Sheep',sym:'ɪ iː',tiph:'Како се кажува',tip:'Ship е кратко и опуштено. Sheep е долго, со насмевка.',mk:'Во македонски има само едно „и“, па ship и sheep звучат исто. Внимавај на должината.',p:[
+['Sit in this seat','Седни на ова седиште'],['He will leave it here','Тој ќе го остави тука'],['Fill the cup and feel the heat','Наполни ја шолјата и почувствувај ја топлината'],['This ship carries sheep','Овој брод носи овци']]}
+];
+const $=id=>document.getElementById(id);
+const st={l:0,i:0,heard:'',live:false};
+let D=null,T=null,S=null,R=null,store={};
+const today=new Date().toLocaleDateString('sv');
+try{store=JSON.parse(localStorage.getItem('izg')||'{}')}catch(e){}
+store.best=store.best||{};
+if(store.day!==today){store.day=today;store.n=0}
+if(typeof store.l==='number'&&L[store.l]){st.l=store.l;st.i=Math.min(store.i||0,L[st.l].p.length-1)}
+const save=()=>{store.l=st.l;store.i=st.i;try{localStorage.setItem('izg',JSON.stringify(store))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+$('wave').innerHTML=Array.from({length:24},(_,k)=>`<span style="animation-delay:${(k%7)*.11}s"></span>`).join('');
+const cur=()=>L[st.l].p[st.i];
+const key=(l,k)=>L[l].id+k;
+
+function renderChips(){
+  $('chips').innerHTML=L.map((l,k)=>`<button aria-pressed="${k===st.l}" data-k="${k}">${l.name}</button>`).join('');
+  const b=$('chips').querySelector('[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function renderProg(){
+  $('prog').innerHTML=L.map((l,j)=>{
+    const v=l.p.map((_,k)=>store.best[key(j,k)]||0);const a=Math.round(v.reduce((x,y)=>x+y,0)/v.length);
+    return `<li><span>${l.name}</span><b>${a}%</b><span class="bar"><i style="width:${a}%"></i></span></li>`}).join('');
+  $('streak').textContent=store.n+' '+(store.n===1?'вежба':'вежби')+' денес';
+}
+function renderList(){
+  const l=L[st.l];$('allh').textContent='Сите реченици: '+l.name;
+  $('plist').innerHTML=l.p.map((p,k)=>{const b=store.best[key(st.l,k)];
+    return `<li><button data-i="${k}" aria-current="${k===st.i}"><b lang="en">${esc(p[0])}</b><small>${esc(p[1])}</small><em>${b!=null?b+'%':''}</em></button></li>`}).join('');
+}
+function render(){
+  const l=L[st.l];
+  $('sym').textContent=l.sym;$('lname').textContent=l.name;
+  $('count').textContent=(st.i+1)+' / '+l.p.length;
+  $('phrase').innerHTML=cur()[0].split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join('');
+  $('tr').textContent=cur()[1];
+  $('tiph').textContent=l.tiph;$('tip').textContent=l.tip;$('mktip').textContent=l.mk;
+  $('heard').textContent='';$('res').classList.remove('on');st.heard='';
+  renderChips();renderProg();renderList();save();
+}
+function align(t,h){
+  const n=t.length,m=h.length,d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let a=n-1;a>=0;a--)for(let b=m-1;b>=0;b--)d[a][b]=t[a]===h[b]?d[a+1][b+1]+1:Math.max(d[a+1][b],d[a][b+1]);
+  const ok=Array(n).fill(false);let a=0,b=0;
+  while(a<n&&b<m){if(t[a]===h[b]){ok[a]=true;a++;b++}else if(d[a+1][b]>=d[a][b+1])a++;else b++}
+  return ok;
+}
+async function grade(){
+  const heard=st.heard.trim();
+  if(!heard){$('hint').textContent='Не те слушнав. Пробај пак, малку погласно и поблиску до телефонот.';return}
+  const tw=norm(cur()[0]),ok=align(tw,norm(heard));
+  const spans=[...document.querySelectorAll('.w')];
+  ok.forEach((v,k)=>spans[k]&&(spans[k].className='w '+(v?'ok':'bad')));
+  const pct=Math.round(ok.filter(Boolean).length/tw.length*100);
+  const k=key(st.l,st.i);store.best[k]=Math.max(store.best[k]||0,pct);store.n++;save();renderProg();renderList();
+  $('res').classList.add('on');$('pct').textContent=pct+'%';
+  $('arc').style.stroke=pct>=80?'var(--ok)':pct>=50?'#f0a020':'var(--bad)';
+  requestAnimationFrame(()=>$('arc').style.strokeDashoffset=226-226*pct/100);
+  const miss=tw.filter((_,j)=>!ok[j]);
+  const base=pct===100?'Одлично! Те разбрале секој збор.':pct>=70?'Добро! Уште малку на: '+miss.join(', ')+'. Слушни полека и пробај пак.':'Зборови за повторување: '+miss.join(', ')+'. Слушни ја реченицата полека, кажи ја збор по збор, па цела.';
+  const c=$('coach');c.innerHTML='<strong>Тренер</strong><span></span>';const out=c.querySelector('span');out.textContent=base;
+  $('hint').textContent='Зелено е разбрано, црвено треба уште вежба.';
+  if(!S||pct===100)return;
+  out.textContent='Тренерот размислува…';
+  try{
+    const r=await S(`Ти си тренер за англиски изговор за човек што зборува македонски. Одговори САМО на македонски со кирилица, со едноставни зборови, најмногу 3 кратки реченици. Без вовед.
+Тема: ${L[st.l].name}. Целна реченица: "${cur()[0]}"
+Препознавачот на говор слушна: "${heard}"
+Погрешни зборови: ${miss.join(', ')||'нема'}.
+Кажи кој звук најверојатно бил погрешен и како да се постави јазикот, усните или забите.`,{modelTier:'quick',onText:({text})=>out.textContent=text});
+    out.textContent=r.text;
+  }catch(e){out.textContent=base}
+}
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=v.find(x=>/samantha|google us|aria|jenny/i.test(x.name))||v[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+async function speak(rate){
+  const t=cur()[0];
+  if(T){try{await T.speak(t,{language:'en',rate,voice:'rounded'});return}catch(e){if(e&&e.code!=='not_granted')return}}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate;speechSynthesis.speak(u)}
+  catch(e){$('hint').textContent='Овој прелистувач не може да чита на глас.'}
+}
+function setLive(on){st.live=on;$('stage').classList.toggle('listening',on);$('mic').setAttribute('aria-label',on?'Стоп':'Снимај');
+  if(on)$('hint').textContent='Те слушам… кажи ја реченицата.'}
+function showHeard(txt,lbl){$('heard').innerHTML=lbl+' <i></i>';$('heard').querySelector('i').textContent=txt}
+function clearMarks(){st.heard='';$('heard').textContent='';[...document.querySelectorAll('.w')].forEach(s=>s.className='w');$('res').classList.remove('on')}
+
+/* Native speech recognition: phones (Chrome Android, Safari iPhone) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function nativeStart(){
+  R=new SR();R.lang='en-US';R.interimResults=true;R.continuous=false;R.maxAlternatives=1;
+  let fin='';
+  R.onresult=e=>{let tmp='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=' '+t;else tmp+=t}
+    st.heard=fin.trim();showHeard((fin+' '+tmp).trim(),'Слушам:')};
+  R.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')$('hint').textContent='Дозволи микрофон за оваа страница во поставките на прелистувачот.';};
+  R.onend=()=>{setLive(false);R=null;if(st.heard)showHeard(st.heard,'Слушнав:');grade()};
+  try{speechSynthesis.cancel()}catch(e){}
+  R.start();setLive(true);
+}
+
+$('mic').addEventListener('click',()=>{
+  if(st.live){if(R)R.stop();else if(D)D.stop().catch(()=>{});return}
+  clearMarks();
+  if(D){D.start().catch(e=>{setLive(false);$('hint').textContent=e&&e.code==='not_granted'?'Нема дозвола за микрофон.':'Пробај пак.'});setLive(true);return}
+  if(SR){try{nativeStart()}catch(e){setLive(false);$('hint').textContent='Пробај пак.'}return}
+  $('hint').textContent='Овој прелистувач нема препознавање на говор. Отвори ја во Chrome (Android) или Safari (iPhone).';
+});
+$('play').addEventListener('click',()=>speak(0.95));
+$('slow').addEventListener('click',()=>speak(0.7));
+$('prev').addEventListener('click',()=>{if(st.i>0)st.i--;else{st.l=(st.l-1+L.length)%L.length;st.i=L[st.l].p.length-1}render()});
+$('nextb').addEventListener('click',()=>{const l=L[st.l];if(st.i<l.p.length-1)st.i++;else{st.l=(st.l+1)%L.length;st.i=0}render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.l=+b.dataset.k;st.i=0;render()});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.i=+b.dataset.i;render();$('stage').scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();$('mic').click()}});
+render();
+
+/* Inside Claude: use its voice, dictation and AI coach when available */
+if(window.claude&&window.claude.use){
+  const use=n=>window.claude.use(n).catch(()=>null);
+  use('tts').then(t=>{T=t});
+  use('sample').then(s=>{S=s});
+  use('dictation').then(d=>{D=d;if(!d)return;
+    d.onPartial(({text})=>showHeard((st.heard+' '+text).trim(),'Слушам:'));
+    d.onFinal(({text})=>{st.heard=(st.heard+' '+text).trim();showHeard(st.heard,'Слушнав:')});
+    d.onState(({state})=>{if(state==='listening')setLive(true);else if(state==='idle'&&st.live){setLive(false);grade()}});
+  });
+}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
