@@ -338,7 +338,7 @@ function renderTalkHome(){
   renderQA();
 }
 $('chars').onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = CHARACTERS[+b.dataset.k]; TK = {c, msgs:[{who:'ai', text:c.first}], sugg:null, busy:false, counted:false}; renderChat(); speak(c.first, {kind:charKind(c)}); window.scrollTo(0, 0); };
-const charKind = c => (c.id === 'boss' || c.id === 'bank') ? 'm' : 'f';
+const charKind = c => (c.id === 'boss' || c.id === 'bank' || c.id === 'gymbro') ? 'm' : 'f';
 function renderChat(){
   $('talkHome').hidden = true; const el = $('talkChat'); el.hidden = false; const c = TK.c;
   el.innerHTML = `<div class="row" style="gap:12px"><button class="btn alt sm" id="tkBack">←</button><span class="av" style="background:${c.color}">${c.name[0]}</span><div><b>${esc(c.name)}</b><br><small class="mut">${esc(c.role)}</small></div></div>
