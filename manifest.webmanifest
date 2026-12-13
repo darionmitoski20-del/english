@@ -1,11 +1,11 @@
 {
-  "name": "Изговор — зборувај англиски",
-  "short_name": "Изговор",
+  "name": "Izgovor — speak English",
+  "short_name": "Izgovor",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ff4d2e",
+  "theme_color": "#6d4aff",
   "lang": "mk",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
