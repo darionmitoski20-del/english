@@ -101,6 +101,11 @@ const hasAI = () => !!(AIC || S.apiKey);
 async function ask(system, user, max = 500){
   if (AIC) { const r = await AIC(system + '\n\n' + user, {modelTier:'quick'}); return r.text; }
   if (!S.apiKey) throw new Error('noai');
+  if (!S.apiKey.startsWith('sk-ant-')) {
+    const o = await fetch('https://api.openai.com/v1/chat/completions', {method:'POST', headers:{'content-type':'application/json','authorization':'Bearer ' + S.apiKey}, body:JSON.stringify({model:'gpt-6-luna', max_completion_tokens:max * 3, messages:[{role:'developer', content:system}, {role:'user', content:user}]})});
+    if (!o.ok) throw new Error('OpenAI ' + o.status);
+    const oj = await o.json(); return ((oj.choices || [])[0] || {}).message?.content || '';
+  }
   const r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'content-type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:'claude-haiku-5-5', max_tokens:max, system, messages:[{role:'user', content:user}]})});
   if (!r.ok) throw new Error('API ' + r.status);
   const j = await r.json(); return (j.content || []).map(c => c.text || '').join('');
@@ -330,7 +335,7 @@ $('listenPlay').addEventListener('click', e => {
 
 /* ---------- TALK ---------- */
 let TK = null, QA = {i:Math.floor(Math.random() * QUESTIONS.length), heard:'', fb:null, open:false};
-const noAiHtml = () => hasAI() ? '' : `<div class="noai"><b>AI is off.</b> За AI разговор, исправки и превод треба API клуч од Anthropic (Me → Settings). Без клуч: прашањата подолу работат со пример-одговори.</div>`;
+const noAiHtml = () => hasAI() ? '' : `<div class="noai"><b>AI is off.</b> За AI разговор, исправки и превод треба API клуч од Anthropic или OpenAI (Me → Settings). Без клуч: прашањата подолу работат со пример-одговори.</div>`;
 function renderTalkHome(){
   $('talkChat').hidden = true; $('talkHome').hidden = false; TK = null;
   $('aiNote').innerHTML = noAiHtml();
@@ -457,7 +462,7 @@ function meTab(t){
     <div class="sw"><label for="sStrict"><b>Strict scoring</b><br><small class="mut">Extra or missing words lower the score</small></label><input type="checkbox" id="sStrict" ${S.strict ? 'checked' : ''}></div>
     <div class="sw"><label for="sTr"><b>Always show translation</b><br><small class="mut">Off = tap to see it</small></label><input type="checkbox" id="sTr" ${S.showTr ? 'checked' : ''}></div></div>
     <div class="card"><div class="set"><label for="sTime">Daily reminder time</label><input type="time" id="sTime" value="${esc(S.remind)}"><button class="btn sm" id="sIcs">Add daily reminder to my phone calendar</button><small class="mut">Ќе преземе фајл за календар. Отвори го и додај го — телефонот ќе те потсетува секоја вечер.</small></div></div>
-    <div class="card"><div class="set"><label for="sKey">Anthropic API key (for AI chat, corrections, translation)</label><input type="password" id="sKey" value="${esc(S.apiKey)}" placeholder="sk-ant-…" autocomplete="off"><small class="mut">Клучот се чува само на овој телефон. Креирај го на console.anthropic.com. Секоја AI порака чини малку (центи).</small><button class="btn alt sm" id="sKeyTest">Save & test</button><div id="sKeyOut" class="small"></div></div>
+    <div class="card"><div class="set"><label for="sKey">AI key — Anthropic or OpenAI (for AI chat, corrections, translation)</label><input type="password" id="sKey" value="${esc(S.apiKey)}" placeholder="sk-ant-… or sk-…" autocomplete="off"><small class="mut">Работи со Anthropic (console.anthropic.com) или OpenAI (platform.openai.com) клуч — апликацијата сама препознава. Клучот се чува само на овој телефон. Секоја AI порака чини дел од цент.</small><button class="btn alt sm" id="sKeyTest">Save & test</button><div id="sKeyOut" class="small"></div></div>
     ${AIC ? '<p class="small" style="color:var(--ok);margin:0">✓ AI is on here (inside Claude).</p>' : ''}</div>
     <div class="card"><button class="btn alt sm" id="sReset">Reset all progress</button></div>`;
   }
