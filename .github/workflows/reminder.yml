@@ -1,0 +1,40 @@
+name: Daily English reminder
+
+# Sends a push notification to the ntfy topic every evening at 20:00 New York time.
+# Two UTC times cover winter (EST) and summer (EDT); the script only sends at 20:xx local.
+on:
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send now (test)"
+        type: boolean
+        default: true
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send reminder
+        env:
+          TOPIC: izgovor-fedb4a3e6a
+          APP_URL: https://darionmitoski20-del.github.io/english/
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          HOUR=$(TZ=America/New_York date +%H)
+          if [ "$FORCE" != "true" ] && [ "$HOUR" != "20" ]; then
+            echo "Not 20:00 in New York (it is $HOUR), skipping."; exit 0
+          fi
+          MSGS=(
+            "15 минути англиски вечерва? Твојот план те чека 💪"
+            "Time to talk! Кажи 5 реченици и слушни 1 дијалог."
+            "Не ја прекинувај серијата 🔥 Отвори Izgovor."
+            "Speak first, perfect later. Вежбај 15 минути."
+            "Вечерен дневник: кажи 1 минута за денот на англиски."
+            "Mistakes mean you are trying. Ајде на вежба!"
+            "Денес си подобар од вчера. Уште малку англиски?"
+          )
+          MSG=${MSGS[$((RANDOM % ${#MSGS[@]}))]}
+          curl -sS -H "Title: Izgovor — English time" -H "Tags: speech_balloon" -H "Click: $APP_URL" -d "$MSG" "https://ntfy.sh/$TOPIC"

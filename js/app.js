@@ -111,6 +111,7 @@ async function ask(system, user, max = 500){
   const j = await r.json(); return (j.content || []).map(c => c.text || '').join('');
 }
 const asJSON = t => { const m = String(t).match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch (e) { return null; } };
+const NTFY = 'izgovor-fedb4a3e6a';
 const MK = 'Пиши на македонски со кирилица, едноставно, за човек со основно ниво.';
 
 /* ---------- navigation ---------- */
@@ -467,7 +468,10 @@ function meTab(t){
     el.innerHTML = `<div class="card"><div class="set"><label for="sRate">Voice speed: <span id="sRateV">${S.rate.toFixed(2)}×</span></label><input type="range" id="sRate" min="0.6" max="1.3" step="0.05" value="${S.rate}"><button class="btn alt sm" id="sTest">▶ Test voice</button></div>
     <div class="sw"><label for="sStrict"><b>Strict scoring</b><br><small class="mut">Extra or missing words lower the score</small></label><input type="checkbox" id="sStrict" ${S.strict ? 'checked' : ''}></div>
     <div class="sw"><label for="sTr"><b>Always show translation</b><br><small class="mut">Off = tap to see it</small></label><input type="checkbox" id="sTr" ${S.showTr ? 'checked' : ''}></div></div>
-    <div class="card"><div class="set"><label for="sTime">Daily reminder time</label><input type="time" id="sTime" value="${esc(S.remind)}"><button class="btn sm" id="sIcs">Add daily reminder to my phone calendar</button><small class="mut">Ќе преземе фајл за календар. Отвори го и додај го — телефонот ќе те потсетува секоја вечер.</small></div></div>
+    <div class="card"><b>Daily push reminder · 20:00</b><p class="small mut" style="margin:4px 0 10px">Секоја вечер во 20:00 ќе добиеш известување на телефон. Еднаш само:</p>
+    <ol class="small" style="margin:0 0 12px;padding-left:20px"><li>Инсталирај ја бесплатната апликација <b>ntfy</b> (App Store / Google Play).</li><li>Во ntfy притисни <b>+</b> и внеси ја темата: <b style="user-select:all">${NTFY}</b></li><li>Дозволи известувања. Готово!</li></ol>
+    <div class="row"><button class="btn sm" id="sCopyTopic">Copy topic name</button><a class="btn alt sm" href="https://ntfy.sh/${NTFY}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open in ntfy</a></div></div>
+    <div class="card"><div class="set"><label for="sTime">Calendar reminder (optional) — time</label><input type="time" id="sTime" value="${esc(S.remind)}"><button class="btn sm" id="sIcs">Add daily reminder to my phone calendar</button><small class="mut">Ќе преземе фајл за календар. Отвори го и додај го — телефонот ќе те потсетува секоја вечер.</small></div></div>
     <div class="card"><div class="set"><label for="sKey">AI key — Anthropic or OpenAI (for AI chat, corrections, translation)</label><input type="password" id="sKey" value="${esc(S.apiKey)}" placeholder="sk-ant-… or sk-…" autocomplete="off"><small class="mut">Работи со Anthropic (console.anthropic.com) или OpenAI (platform.openai.com) клуч — апликацијата сама препознава. Клучот се чува само на овој телефон. Секоја AI порака чини дел од цент.</small><button class="btn alt sm" id="sKeyTest">Save & test</button><div id="sKeyOut" class="small"></div></div>
     ${AIC ? '<p class="small" style="color:var(--ok);margin:0">✓ AI is on here (inside Claude).</p>' : ''}</div>
     <div class="card"><button class="btn alt sm" id="sReset">Reset all progress</button></div>`;
@@ -516,6 +520,7 @@ $('mePane').addEventListener('click', async e => {
   /* settings */
   if (b.id === 'sTest') { speak('Hi! This is how fast I talk. Is this good for you?'); return; }
   if (b.id === 'sIcs') { downloadIcs(); return; }
+  if (b.id === 'sCopyTopic') { navigator.clipboard.writeText(NTFY).then(() => toast('Copied: ' + NTFY)).catch(() => toast('Topic: ' + NTFY)); return; }
   if (b.id === 'sKeyTest') { S.apiKey = $('sKey').value.trim(); save(); if (!S.apiKey) { $('sKeyOut').textContent = 'Key removed. AI is off.'; return; } $('sKeyOut').textContent = 'Testing…';
     try { const t = await ask('Reply with one short friendly sentence.', 'Say hello to an English learner from Macedonia.', 60); $('sKeyOut').textContent = '✓ Works: ' + t.trim(); } catch (er) { $('sKeyOut').textContent = '✗ ' + er.message + ' — check the key.'; } return; }
   if (b.id === 'sReset') { if (b.dataset.sure) { const keep = {apiKey:S.apiKey, rate:S.rate, remind:S.remind}; S = Object.assign({}, DEF, keep, {migrated:1}); save(); renderMe(); toast('Progress reset'); } else { b.dataset.sure = 1; b.textContent = 'Tap again to really reset'; } }
