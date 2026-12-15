@@ -294,16 +294,22 @@ $('recBtn').onclick = async () => {
 $('recPlay').onclick = async () => { await speak(P.list[P.pos].en); if (P.recUrl) { const a = new Audio(P.recUrl); a.play().catch(() => {}); } };
 
 /* ---------- LISTEN ---------- */
-let LS = null;
+let LS = null, LF = 'All';
 function renderListenList(){
   $('listenPlay').hidden = true; $('listenList').hidden = false; LS = null;
-  $('listenList').innerHTML = DIALOGS.map((d, k) => `<button data-k="${k}" class="${S.listened[d.id] ? 'done' : ''}"><b>${esc(d.title)}</b><small>${S.listened[d.id] ? '✓ done · ' + S.listened[d.id] + ' XP' : d.lines.length + ' lines · ' + d.qs.length + ' questions'}</small></button>`).join('');
+  const places = ['All'].concat([...new Set(DIALOGS.map(d => d.place || 'Other'))]);
+  let ch = $('listenChips');
+  if (!ch) { ch = document.createElement('nav'); ch.id = 'listenChips'; ch.className = 'chips'; $('listenList').before(ch);
+    ch.onclick = e => { const b = e.target.closest('button'); if (b) { LF = b.dataset.p; renderListenList(); } }; }
+  ch.hidden = false;
+  ch.innerHTML = places.map(p => `<button class="chip" data-p="${esc(p)}" aria-pressed="${p === LF}">${esc(p)} <small class="mut">${p === 'All' ? DIALOGS.length : DIALOGS.filter(d => (d.place || 'Other') === p).length}</small></button>`).join('');
+  $('listenList').innerHTML = DIALOGS.map((d, k) => [d, k]).filter(([d]) => LF === 'All' || (d.place || 'Other') === LF).map(([d, k]) => `<button data-k="${k}" class="${S.listened[d.id] ? 'done' : ''}"><b>${esc(d.title)}</b><small>${S.listened[d.id] ? '✓ done · ' + S.listened[d.id] + ' XP' : d.lines.length + ' lines · ' + d.qs.length + ' questions'}</small></button>`).join('');
 }
 $('listenList').onclick = e => { const b = e.target.closest('button'); if (!b) return; LS = {d:DIALOGS[+b.dataset.k], step:1, dict:null, ans:{}, xp:0}; renderListen(); window.scrollTo(0, 0); };
 const kindOf = (d, who) => (d.lines.findIndex(l => l[0] === who) % 2 === 0) ? 'f' : 'm';
 async function playDialog(){ const d = LS.d; for (const l of d.lines) { if (!LS || LS.d !== d) return; await speak(l[1], {kind:kindOf(d, l[0])}); await new Promise(r => setTimeout(r, 250)); } }
 function renderListen(){
-  const d = LS.d, el = $('listenPlay'); $('listenList').hidden = true; el.hidden = false;
+  const d = LS.d, el = $('listenPlay'); $('listenList').hidden = true; if ($('listenChips')) $('listenChips').hidden = true; el.hidden = false;
   let h = `<button class="btn alt sm" id="lsBack">← All dialogs</button><h3 class="h2" style="margin-top:14px">${esc(d.title)}</h3>`;
   h += `<div class="card"><span class="step">Step 1 · Listen</span><p class="small mut" style="margin:4px 0 10px">Слушај без да читаш. Може повеќе пати. Брзината ја менуваш во Me → Settings.</p><button class="btn wide" id="lsPlay">${I.play.replace('<svg', '<svg width="18" height="18" style="vertical-align:-3px"')} Play dialog</button></div>`;
   if (LS.step >= 2) {
