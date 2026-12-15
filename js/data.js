@@ -102,6 +102,25 @@ const TOPICS = [
  ["I'm trying to get stronger. Any tips?","Сакам да станам посилен. Некој совет?"],
  ["Good workout, see you next time.","Добар тренинг, се гледаме следниот пат."]]},
 
+{id:"gymgirl",name:"Girl at the gym",color:"#f43f5e",tip:"Правила: не прекинувај додека тренира или има слушалки — почекај пауза меѓу сериите. Не коментирај тело. Почни со тренинг, па премини на лични прашања. Ако одговара кратко или ги враќа слушалките — насмевни се, „Have a good workout“ и продолжи.",
+ gram:"Прашања со do/does: Do you train here every day? · What do you like to train? Одговор не е само yes/no — прашај отворено со what / how / why.",
+ p:[["Hey, sorry to bother you. Are you done with this machine?","Еј, извини што те прекинувам. Дали заврши со оваа справа?"],
+ ["Do you mind if I ask you something about this exercise?","Може да те прашам нешто за оваа вежба?"],
+ ["Your form on squats is really good. How long have you been training?","Многу добра техника имаш на чучњеви. Колку време тренираш?"],
+ ["Do you come here every day, or just a few times a week?","Секој ден ли доаѓаш, или неколку пати неделно?"],
+ ["What are you training today?","Што тренираш денес?"],
+ ["Do you have a favorite exercise?","Имаш ли омилена вежба?"],
+ ["Are you training for something, or just for fun?","Тренираш за нешто конкретно, или само за себе?"],
+ ["Do you do cardio before or after weights?","Кардио пред или после тегови правиш?"],
+ ["Morning workouts or evening workouts? What's better for you?","Утрински или вечерни тренинзи? Што ти одговара повеќе?"],
+ ["I'm Darion, by the way. What's your name?","Јас сум Дарион, инаку. Како се викаш?"],
+ ["So what do you do when you're not at the gym?","А што правиш кога не си во теретана?"],
+ ["Do you live around here?","Живееш тука во близина?"],
+ ["I see you here a lot. It's nice to finally say hi.","Често те гледам тука. Убаво е конечно да се поздравиме."],
+ ["Would you like to grab a smoothie after your workout sometime?","Дали би сакала некогаш после тренинг да пиеме смути?"],
+ ["Can I get your number? Maybe we can train together sometime.","Може твојот број? Можеби некогаш да тренираме заедно."],
+ ["No problem at all. Have a good workout!","Нема никаков проблем. Добар тренинг!"]]},
+
 {id:"meet",name:"Meeting a girl",color:"#ec4899",tip:"Биди опуштен и искрен, не со готови „фори“. Насмевни се, кажи го името и прашај нешто за неа. Ако одговара кратко или гледа на друга страна — љубезно заврши и оди понатаму. Почит е најголемата самодоверба.",
  gram:"Would you like to…? = Дали би сакала да…? — најучтив начин да предложиш кафе или средба.",
  p:[["Hi, I'm Darion. I just wanted to come say hi.","Здраво, јас сум Дарион. Само сакав да дојдам да те поздравам."],
@@ -215,12 +234,17 @@ const DIALOGS = [
  qs:[{q:"What did Mike do?",o:["Went to dinner","Watched a game","Worked"],a:1},{q:"Did the Giants win?",o:["Yes","No"],a:1}]},
 {id:"d7",title:"Returning a jacket",lines:[["Clerk","Hi, can I help you?"],["You","Yes, I'd like to return this jacket. It's too small."],["Clerk","Do you have the receipt?"],["You","Yes, here it is. Do you have it in a large?"],["Clerk","Let me check in the back."]],type:1,
  qs:[{q:"What is the problem with the jacket?",o:["Too big","Too small","Wrong color"],a:1},{q:"What size does he want?",o:["Medium","Large","Extra large"],a:1}]},
+{id:"d9",title:"Talking to a girl at the gym",lines:[["You","Hey, sorry, are you done with this machine?"],["Her","Yeah, go ahead. I have one more set on the bench."],["You","Thanks. Your squats looked really good. How long have you been training?"],["Her","About two years. I come here almost every morning."],["You","Nice. I'm Darion, by the way."],["Her","I'm Sofia. Nice to meet you!"]],type:2,
+ qs:[{q:"How long has she been training?",o:["Six months","Two years","Five years"],a:1},{q:"When does she usually come to the gym?",o:["Every morning","Every evening","Only weekends"],a:0},{q:"What is her name?",o:["Mia","Sofia","Emily"],a:1}]},
 {id:"d8",title:"Date night plans",lines:[["Her","What do you want to do tonight?"],["You","How about Italian food and then a movie?"],["Her","Sounds perfect. What time?"],["You","I can pick you up at seven."],["Her","Great, see you then!"]],type:3,
  qs:[{q:"What food will they eat?",o:["Mexican","Italian","Chinese"],a:1},{q:"What time will he pick her up?",o:["6:00","7:00","8:00"],a:1}]}
 ];
 
 /* Free speaking: answer in your own words */
 const QUESTIONS = [
+["How long have you been working out?","Колку време тренираш?","I've been working out for about a year. I try to come four times a week after work."],
+["What do you like to train the most?","Што најмногу сакаш да тренираш?","I like chest and back days the most. Leg day is hard, but I never skip it."],
+["So what brings you to this gym?","Па, што те носи во оваа теретана?","It's close to my apartment, and the people here are friendly. Like you!"],
 ["What do you do for work?","Со што се занимаваш?","I'm an electrician. I work for a company that does electrical work in schools and big buildings."],
 ["How was your weekend?","Како ти помина викендот?","It was good. I relaxed at home on Saturday and went out with my girlfriend on Sunday."],
 ["Where are you from?","Од каде си?","I'm from Macedonia. It's a small country in Europe. Now I live in New Jersey."],
@@ -249,6 +273,8 @@ const CHARACTERS = [
  sys:"You are Tom, a bank teller. Help the user with normal bank tasks (deposit, card problems, opening an account)."},
 {id:"gymbro",name:"Chris",role:"Guy at the gym",color:"#f97316",first:"Hey man, you almost done with this bench?",
  sys:"You are Chris, a friendly regular at the gym, between sets. Talk about workouts, the gym and life. Keep it casual."},
+{id:"gymgirl",name:"Sofia",role:"Girl at the gym",color:"#f43f5e",first:"Oh, hi! Yeah, I'm almost done with this machine, just one more set.",
+ sys:"You are Sofia, a friendly young woman at the gym, taking a break between sets. The user just started talking to you. Talk about training, routines and the gym first; if he is respectful and natural, become warmer and talk about life too. React realistically: if he is pushy or comments on your body, be short and polite and end the chat."},
 {id:"girl",name:"Mia",role:"Girl at a coffee shop",color:"#ec4899",first:"Oh, hi! Sorry, is this your table? I can move.",
  sys:"You are Mia, a friendly young woman at a coffee shop who the user just started talking to. Be natural and polite; if the user is respectful and interesting, be warm and curious. React realistically."},
 {id:"cashier",name:"Ana",role:"Store cashier",color:"#ff6b3d",first:"Hi! Did you find everything okay?",

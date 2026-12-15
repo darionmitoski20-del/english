@@ -297,7 +297,7 @@ $('recPlay').onclick = async () => { await speak(P.list[P.pos].en); if (P.recUrl
 let LS = null;
 function renderListenList(){
   $('listenPlay').hidden = true; $('listenList').hidden = false; LS = null;
-  $('listenList').innerHTML = DIALOGS.map((d, k) => `<button data-k="${k}" class="${S.listened[d.id] ? 'done' : ''}"><b>${esc(d.title)}</b><small>${S.listened[d.id] ? '✓ done · ' + S.listened[d.id] + ' XP' : d.lines.length + ' lines · 2 questions'}</small></button>`).join('');
+  $('listenList').innerHTML = DIALOGS.map((d, k) => `<button data-k="${k}" class="${S.listened[d.id] ? 'done' : ''}"><b>${esc(d.title)}</b><small>${S.listened[d.id] ? '✓ done · ' + S.listened[d.id] + ' XP' : d.lines.length + ' lines · ' + d.qs.length + ' questions'}</small></button>`).join('');
 }
 $('listenList').onclick = e => { const b = e.target.closest('button'); if (!b) return; LS = {d:DIALOGS[+b.dataset.k], step:1, dict:null, ans:{}, xp:0}; renderListen(); window.scrollTo(0, 0); };
 const kindOf = (d, who) => (d.lines.findIndex(l => l[0] === who) % 2 === 0) ? 'f' : 'm';
