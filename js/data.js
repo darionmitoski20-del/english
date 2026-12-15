@@ -121,6 +121,25 @@ const TOPICS = [
  ["Can I get your number? Maybe we can train together sometime.","Може твојот број? Можеби некогаш да тренираме заедно."],
  ["No problem at all. Have a good workout!","Нема никаков проблем. Добар тренинг!"]]},
 
+{id:"closer",name:"Getting closer",color:"#e11d48",tip:"Зближувањето оди чекор по чекор: порака → кафе → вечера → повеќе време заедно. Слушај ја, памети што ти кажала и прашај пак за тоа — тоа најмногу ја приближува. Кажувај што чувствуваш искрено, но без притисок.",
+ gram:"I'd love to… = Многу би сакал да… · Would you be my girlfriend? = Дали би сакала да ми бидеш девојка? (would = учтиво, нежно)",
+ p:[["Hey, it was really nice meeting you today.","Еј, многу ми беше убаво што се запознавме денес."],
+ ["I can't stop thinking about our conversation.","Не можам да престанам да мислам на нашиот разговор."],
+ ["Are you free this weekend? I'd love to take you out.","Слободна ли си овој викенд? Многу би сакал да те изведам."],
+ ["I know a really nice place for dinner. Do you like Italian?","Знам многу убаво место за вечера. Сакаш италијанска храна?"],
+ ["You look amazing tonight.","Прекрасно изгледаш вечерва."],
+ ["I really like talking to you. You're so easy to talk to.","Многу ми се допаѓа да зборувам со тебе. Со тебе е толку лесно."],
+ ["Tell me something about you that nobody knows.","Кажи ми нешто за тебе што никој не го знае."],
+ ["I had a really great time tonight.","Многу убаво ми беше вечерва."],
+ ["Can I see you again?","Може пак да се видиме?"],
+ ["Good morning! I hope you have a great day.","Добро утро! Се надевам дека ќе имаш прекрасен ден."],
+ ["I've been thinking about you all day.","Цел ден мислам на тебе."],
+ ["I really like you. I want to get to know you better.","Многу ми се допаѓаш. Сакам да те запознаам подобро."],
+ ["Can I hold your hand?","Може да те фатам за рака?"],
+ ["Would you be my girlfriend?","Дали би сакала да ми бидеш девојка?"],
+ ["I'm happy when I'm with you.","Среќен сум кога сум со тебе."],
+ ["Take your time. There's no rush.","Не брзај. Нема брзање."]]},
+
 {id:"meet",name:"Meeting a girl",color:"#ec4899",tip:"Биди опуштен и искрен, не со готови „фори“. Насмевни се, кажи го името и прашај нешто за неа. Ако одговара кратко или гледа на друга страна — љубезно заврши и оди понатаму. Почит е најголемата самодоверба.",
  gram:"Would you like to…? = Дали би сакала да…? — најучтив начин да предложиш кафе или средба.",
  p:[["Hi, I'm Darion. I just wanted to come say hi.","Здраво, јас сум Дарион. Само сакав да дојдам да те поздравам."],
@@ -282,6 +301,25 @@ DIALOGS.push(
  qs:[{q:"What kind of ticket?",o:["One way","Round trip"],a:1},{q:"Which track?",o:["Track 2","Track 10","Track 15"],a:0}]},
 {id:"b1",place:"Barbershop",title:"Getting a haircut",lines:[["Barber","What are we doing today?"],["You","Short on the sides, a little longer on top."],["Barber","Fade on the sides? What number?"],["You","A number two fade, please. And clean up the beard."],["Barber","You got it."]],type:3,
  qs:[{q:"How does he want the top?",o:["Very short","A little longer","Shaved"],a:1},{q:"What number fade?",o:["One","Two","Three"],a:1}]}
+);
+
+DIALOGS.push(
+{id:"z1",place:"Dating",title:"First text after meeting",lines:[["You","Hey, it's Darion from the gym. It was really nice meeting you today."],["Her","Hey! Yeah, it was nice meeting you too."],["You","How was the rest of your day?"],["Her","Pretty good, just tired. How about you?"],["You","Good. I was hoping we could grab a coffee this week."],["Her","Sure, I'd like that. Maybe Thursday?"]],type:2,
+ qs:[{q:"Where did they meet?",o:["At work","At the gym","At a club"],a:1},{q:"Which day does she suggest?",o:["Tuesday","Thursday","Saturday"],a:1}]},
+{id:"z2",place:"Dating",title:"Asking her out",lines:[["You","So, are you free this weekend?"],["Her","I have plans on Saturday, but Sunday is open."],["You","Would you like to have dinner with me on Sunday?"],["Her","That sounds nice. Where?"],["You","There's a great Italian place in Hoboken. I can pick you up at seven."],["Her","Perfect. It's a date!"]],type:2,
+ qs:[{q:"When is she free?",o:["Saturday","Sunday","Friday"],a:1},{q:"Where is the restaurant?",o:["Newark","Hoboken","Manhattan"],a:1}]},
+{id:"z3",place:"Dating",title:"First date: getting to know her",lines:[["You","So tell me, what do you love to do on your days off?"],["Her","I love going to the beach in summer, and I read a lot."],["You","What kind of books?"],["Her","Mostly mysteries. What about you?"],["You","I like working out and building apps. I want to have my own business one day."],["Her","That's really cool. I like people with big dreams."]],type:3,
+ qs:[{q:"What books does she read?",o:["Romance","Mysteries","History"],a:1},{q:"What does he want one day?",o:["A big house","His own business","A new car"],a:1}]},
+{id:"z4",place:"Dating",title:"Giving a compliment",lines:[["You","Can I tell you something?"],["Her","Sure, what is it?"],["You","I really like your laugh. It makes me smile every time."],["Her","Aw, that's so sweet. Thank you."],["You","I mean it. I'm really having a good time with you."]],type:2,
+ qs:[{q:"What does he like about her?",o:["Her eyes","Her laugh","Her hair"],a:1},{q:"How does she feel?",o:["Happy","Angry","Bored"],a:0}]},
+{id:"z5",place:"Dating",title:"End of a good date",lines:[["You","I had a really great time tonight."],["Her","Me too. Thank you for dinner."],["You","Can I see you again next week?"],["Her","I'd love that. Text me."],["You","I will. Get home safe, okay?"],["Her","I will. Good night!"]],type:2,
+ qs:[{q:"Did she enjoy the date?",o:["Yes","No"],a:0},{q:"When will they meet again?",o:["Tomorrow","Next week","Next month"],a:1}]},
+{id:"z6",place:"Dating",title:"Good morning text",lines:[["You","Good morning! Did you sleep well?"],["Her","Morning! Yes, I did. I'm getting ready for work."],["You","Have a great day. I've been thinking about you."],["Her","Aww, I've been thinking about you too."],["You","Want to get dinner after work?"],["Her","Yes! Let's meet at six thirty."]],type:2,
+ qs:[{q:"What is she doing?",o:["Sleeping","Getting ready for work","Eating"],a:1},{q:"What time will they meet?",o:["6:00","6:30","7:30"],a:1}]},
+{id:"z7",place:"Dating",title:"Telling her how you feel",lines:[["You","Can I be honest with you?"],["Her","Of course."],["You","I really like you. I've never felt this comfortable with someone."],["Her","I really like you too. I was hoping you'd say that."],["You","I'm really happy to hear that."]],type:2,
+ qs:[{q:"How does he feel with her?",o:["Nervous","Comfortable","Bored"],a:1},{q:"Does she feel the same?",o:["Yes","No","She doesn't know"],a:0}]},
+{id:"z8",place:"Dating",title:"Would you be my girlfriend?",lines:[["You","We've been seeing each other for a while now."],["Her","Yeah, it's been almost two months."],["You","I don't want to see anyone else. Would you be my girlfriend?"],["Her","Yes! I was waiting for you to ask!"],["You","Then it's official!"]],type:2,
+ qs:[{q:"How long have they been dating?",o:["Two weeks","Almost two months","One year"],a:1},{q:"What is her answer?",o:["Yes","No","Maybe later"],a:0}]}
 );
 
 /* Free speaking: answer in your own words */
